@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qenani Fiscal Report Hub</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <section id="loginScreen" class="login-screen">
+    <div class="login-bg"></div>
+    <div class="login-card glass">
+      <div class="mark"><img src="/static/favicon.svg" alt="Q" /></div>
+      <p class="kicker">Qenani Accounting Office</p>
+      <h1>Fiscal Report Hub</h1>
+      <p class="lead">Report Hub për SelfCare XML-first, Excel kontabël, valutë, TVSH dhe periudhë shërbimi.</p>
+      <form id="loginForm" class="stack">
+        <label>Username<input id="loginUsername" name="username" autocomplete="username" required /></label>
+        <label>Password<input id="loginPassword" name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="btn primary wide" type="submit">Hyr në program</button>
+      </form>
+      <div class="login-divider"><span>ose</span></div>
+      <div id="googleSignInBox" class="google-signin-box">
+        <div id="googleButton"></div>
+        <small id="googleHint">Google Sign-In aktivizohet nga Railway; user-at i hap vetëm Rubin.</small>
+      </div>
+      <pre id="loginError" class="error-box"></pre>
+    </div>
+  </section>
+
+  <div id="appShell" class="shell hidden">
+    <aside class="side">
+      <div class="brand">
+        <img src="/static/favicon.svg" alt="Q" />
+        <div><b>Report Hub</b><span>Fiscal Reports OS</span></div>
+      </div>
+
+      <button class="nav active" data-view="dashboardView">Pult</button>
+      <button class="nav" data-view="invoicesView" data-direction="SALES">Shitje / Invoices</button>
+      <button class="nav" data-view="invoicesView" data-direction="PURCHASES">Blerje / Bills</button>
+      <button class="nav" data-view="importsView">Import Center</button>
+      <button class="nav" data-view="reportsView">Raportet</button>
+      <button class="nav" data-view="companiesView">Ndërmarrjet</button>
+      <button class="nav" data-view="certificateView">Certifikata</button>
+      <button class="nav" data-view="usersView" data-owner-only="1">User-at</button>
+
+      <div class="side-note">
+        <b>V6.3.5 Report Hub</b>
+        <p>Fokusi është te raportet: XML-first, Excel kontabël, valutë, TVSH, QuickBooks export dhe periudhë shërbimi.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <div class="top-left">
+          <p class="kicker">Qenani Fiscal Report Hub</p>
+          <h1 id="pageTitle">Pult</h1>
+          <p id="pageSubtitle">Pamje e shpejtë mbi ndërmarrjen aktive, faturat dhe importet.</p>
+        </div>
+        <div class="top-actions">
+          <label class="company-switch">Ndërmarrja aktive
+            <select id="companySwitch"></select>
+          </label>
+          <div class="me"><span id="currentUser">—</span><button id="logoutBtn" class="btn ghost">Dil</button></div>
+        </div>
+      </header>
+
+      <section id="dashboardView" class="view active-view">
+        <div class="hero glass">
+          <div>
+            <p class="kicker">Ndërmarrja aktive</p>
+            <h2 id="heroCompany">Zgjidh një ndërmarrje</h2>
+            <p id="heroMeta">1 ndërmarrje = 1 profil + 1 certifikatë + faturat e veta.</p>
+          </div>
+          <button class="btn primary" data-goto="importsView">Importo fatura</button>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric green"><span>Shitje</span><b id="mSalesCount">0</b><small id="mSalesTotal">0 ALL</small></div>
+          <div class="metric blue"><span>Blerje</span><b id="mPurchaseCount">0</b><small id="mPurchaseTotal">0 ALL</small></div>
+          <div class="metric"><span>Në valutë</span><b id="mCurrency">0</b><small>EUR / USD / të tjera</small></div>
+          <div class="metric"><span>Periudhë shërbimi</span><b id="mService">0</b><small>fatura me SupplyDateOrPeriod</small></div>
+          <div class="metric"><span>Korrigjuese</span><b id="mCorrective">0</b><small>fatura minus/korrigjuese</small></div>
+          <div class="metric"><span>Profile</span><b id="mProfiles">0</b><small>ndërmarrje te ky user</small></div>
+        </div>
+
+        <div class="split">
+          <div class="card">
+            <div class="card-head"><h3>Importet e fundit</h3><button class="btn light" id="refreshDashboardBtn">Rifresko</button></div>
+            <div id="lastImports" class="list muted">Ende pa importe.</div>
+          </div>
+          <div class="card dark-card">
+            <h3>Rrjedha ideale</h3>
+            <ol>
+              <li>Zgjidh ndërmarrjen nga switch-i.</li>
+              <li>Importo nga SelfCare ose XML/ZIP.</li>
+              <li>Faturat ruhen si Invoices/Bills.</li>
+              <li>Eksporto raportet Excel kur të duhen.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section id="invoicesView" class="view">
+        <div class="card">
+          <div class="card-head wrap">
+            <div><p class="kicker" id="invoiceKicker">Invoices</p><h2 id="invoiceTitle">Shitje / Invoices</h2><p class="muted">Faturat që janë importuar dhe ruajtur në program.</p></div>
+            <div class="filters"><input id="invoiceSearch" placeholder="Kërko nr, FIC, klient/furnitor..." /><button id="loadInvoicesBtn" class="btn primary">Kërko</button></div>
+          </div>
+          <div class="table-wrap"><table id="invoiceTable"><thead></thead><tbody></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="importsView" class="view">
+        <div class="grid-two">
+          <div class="card import-card">
+            <div class="card-head"><div><p class="kicker">SelfCare · Timeout Safe</p><h2>Import masiv XML-first</h2><p class="muted">Për 200, 1,000 apo 10,000 fatura: nis job në background, merr XML faqe më faqe dhe nuk e mban browserin pezull.</p></div></div><div class="safe-banner"><b>Anti-timeout aktiv</b><span>Raporti nuk prishet edhe kur Tatimet vonojnë. Fillimisht merret XML/summary; artikujt/FIC bëhen vetëm kur i kërkon.</span></div>
+            <form id="downloadForm" class="stack">
+              <div class="two"><label>Nga<input type="date" id="dateFrom" required /></label><label>Deri<input type="date" id="dateTo" required /></label></div>
+              <label>Lloji<select id="direction"><option value="SALES">Shitje / Invoices</option><option value="PURCHASES">Blerje / Bills</option><option value="ALL">Shitje + Blerje</option></select></label>
+              <label>Password certifikate<input type="password" id="certPassword" placeholder="lëre bosh nëse është i ruajtur" /></label>
+              <div class="mode-row">
+                <label class="pill selected"><input type="radio" name="workMode" id="modeXmlFirst" checked /> XML-first masiv</label>
+                <label class="pill"><input type="radio" name="workMode" id="modeDetails" /> Me artikuj/FIC</label>
+              </div>
+              <details><summary>Parametra teknikë</summary><div class="two details-body"><label>Max faqe XML<input type="number" id="maxPages" min="1" value="2000" /></label><label>Limit FIC/artikuj<input type="number" id="maxDetails" min="0" value="0" /></label></div><p class="muted">Max faqe 2000 mbulon deri rreth 200,000 fatura. 0 te FIC = pa limit, por për volum masiv lëre FIC fikur në importin e parë.</p></details>
+              <label class="check"><input type="checkbox" id="dryRun" /> Vetëm gjenero XML kërkesë</label>
+              <div class="btn-row"><button type="button" id="testCertBtn" class="btn light">Test lidhjen</button><button class="btn primary" type="submit">Nis importin</button><button type="button" id="downloadWithItemsBtn" class="btn success">Nis me artikuj/FIC</button></div>
+            </form>
+          </div>
+
+          <div class="card import-card">
+            <div class="card-head"><div><p class="kicker">XML / ZIP</p><h2>Import pa thirrur Tatimet</h2><p class="muted">Ngarko XML/ZIP të ruajtur dhe programi i kthen në Invoices/Bills + Excel.</p></div></div>
+            <form id="parseXmlForm" class="stack">
+              <label>Lloji<select name="direction"><option value="PURCHASES" selected>Blerje / Bills</option><option value="SALES">Shitje / Invoices</option></select></label>
+              <label>XML ose ZIP<input type="file" name="file" accept=".xml,.zip" required /></label>
+              <button class="btn primary" type="submit">Parse dhe ruaj</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="reportsView" class="view">
+        <div class="card">
+          <div class="card-head"><div><p class="kicker">Raportet</p><h2>Eksportet dhe kontrolli</h2><p class="muted">Këtu mbeten raportet e forta: TVSH, artikuj, monedha, periudha shërbimi, korrigjuese.</p></div><button id="clearResultBtn" class="btn light">Pastro</button></div>
+          <div id="resultSummary" class="summary-chips"></div>
+          <div id="resultLinks" class="download-list"><span class="muted">Nuk ka ende file për shkarkim.</span></div>
+          <pre id="output" class="output">Gati.</pre>
+        </div>
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-head"><h3>QuickBooks Export</h3></div>
+            <p class="muted">Gjeneron CSV/XLSX sipas importit native të QuickBooks për Invoices dhe Bills. Përdor faturat e ruajtura në këtë program.</p>
+            <form id="quickBooksForm" class="stack">
+              <div class="two"><label>Nga<input type="date" id="qbDateFrom" name="date_from" /></label><label>Deri<input type="date" id="qbDateTo" name="date_to" /></label></div>
+              <label>Lloji<select name="direction" id="qbDirection"><option value="ALL">Shitje + Blerje</option><option value="SALES">Vetëm Invoices</option><option value="PURCHASES">Vetëm Bills</option></select></label>
+              <div class="two"><label>Account default për Bills<input name="account" value="Purchases" /></label><label>Product/Service default<input name="product_service" value="Services" /></label></div>
+              <small class="muted">Në QuickBooks i map-on kolonat. Kodet e TVSH-së dalin si VAT20, NO VAT, EXEMPT që t’i lidhësh me tax codes atje.</small>
+              <button class="btn success" type="submit">Eksporto QuickBooks CSV/XLSX</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-head"><h3>Historiku i importeve</h3><button id="loadImportsBtn" class="btn light">Rifresko</button></div>
+            <div id="importsList" class="list muted">Ende pa historik.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="companiesView" class="view">
+        <div class="grid-two">
+          <div class="card">
+            <div class="card-head"><div><p class="kicker">Ndërmarrje</p><h2>Shto profil të ri</h2></div><button id="healthBtn" class="btn light">Health</button></div>
+            <form id="profileForm" class="stack">
+              <label>Emri i subjektit<input name="company_name" placeholder="p.sh. Qenani Accounting" required /></label>
+              <label>NIPT<input name="nipt" placeholder="M02516201Q" required /></label>
+              <label>Ambient<select name="environment" id="environment"><option value="prod" selected>PROD - real</option><option value="test">TEST</option></select></label>
+              <label>Certifikata .p12/.pfx<input type="file" name="certificate" accept=".p12,.pfx" required /></label>
+              <label>Password certifikate<input type="password" name="password" /></label>
+              <label class="check"><input type="checkbox" name="save_password" checked /> Ruaje password-in të enkriptuar</label>
+              <details><summary>Kode opsionale / URL</summary><div class="two details-body"><label>WSDL URL<input name="wsdl_url" id="wsdl_url" /></label><label>Service URL<input name="service_url" id="service_url" /></label><label>Operator Code<input name="operator_code" /></label><label>Business Unit Code<input name="business_unit_code" /></label><label>Software Code<input name="software_code" /></label></div></details>
+              <button class="btn primary" type="submit">Ruaj ndërmarrjen</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Profilet</h2><button id="refreshBtn" class="btn light">Rifresko</button></div>
+            <div id="companiesList" class="company-list muted">Nuk ka profile.</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="certificateView" class="view">
+        <div class="card cert-card">
+          <p class="kicker">Settings</p><h2>Certifikata fiskale e ndërmarrjes aktive</h2>
+          <p class="muted">Certifikata është pjesë teknike e profilit. Nuk del në pult; administrohet vetëm këtu.</p>
+          <div class="cert-status"><span></span><div><b id="certStatus">—</b><p id="activeCertName">—</p></div></div>
+          <div class="btn-row"><button id="testCertBtn2" class="btn primary">Testo certifikatën</button><button id="deleteCompanyBtn" class="btn danger">Fshi profilin aktiv</button></div>
+        </div>
+      </section>
+
+      <section id="usersView" class="view">
+        <div class="grid-two">
+          <div class="card"><p class="kicker">Super user</p><h2>Menaxhim user-ash</h2><p class="muted">Vetëm Rubin krijon, modifikon ose fshin user-a. Këtu vendos paketën, trial-in, afatin vjetor dhe limitin e ndërmarrjeve.</p><form id="userForm" class="stack"><input type="hidden" id="user_id" name="user_id" value="" /><label>Email për Google<input name="email" type="email" placeholder="klienti@gmail.com" required /></label><label>Username manual <input name="username" placeholder="opsionale; nëse lihet bosh përdoret email-i" /></label><label>Emër në panel<input name="display_name" /></label><div class="grid-2"><label>Nr. maksimal ndërmarrjesh<input name="max_profiles" type="number" min="0" value="1" /></label><label>Status user-i<select name="is_active"><option value="true" selected>Aktiv</option><option value="false">Bllokuar</option></select></label></div><small class="muted">0 = pa limit; për klientë vendos 1, 2, 5 sipas paketës.</small><div class="grid-2"><label>Paketa<select name="subscription_plan"><option value="trial">Trial</option><option value="monthly">Mujore</option><option value="yearly">Vjetore</option><option value="custom">Custom</option></select></label><label>Trial deri më<input name="trial_until" type="date" /></label></div><div class="grid-2"><label>Abonimi nga<input name="subscription_start" type="date" /></label><label>Abonimi deri<input name="subscription_end" type="date" /></label></div><label>Shënime / paketa<textarea name="notes" rows="3" placeholder="p.sh. Paketa Basic, 1 subjekt, 12 muaj"></textarea></label><label>Password manual opsional<input name="password" type="password" placeholder="lëre bosh për vetëm Google / mos ndrysho password-in" /></label><div class="btn-row"><button class="btn primary" type="submit">Ruaj user</button><button class="btn light" id="clearUserFormBtn" type="button">Formë e re</button></div></form></div>
+          <div class="card"><div class="card-head"><h2>Lista e user-ave</h2><button id="loadUsersBtn" class="btn light">Rifresko</button></div><div id="usersList" class="list muted">Kliko Rifresko.</div></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="drawer" class="drawer hidden"><div class="drawer-panel"><button id="closeDrawer" class="x">×</button><div id="drawerBody"></div></div></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
